@@ -28,18 +28,21 @@ def recommend(movie):
     index = movies[movies["title"] == movie].index[0]
     scores = list(enumerate(similarity[index]))
     scores = sorted(scores, key=lambda x: x[1], reverse=True)
-    return [(i, s) for i, s in scores if i != index][:5]
-
+    return [(i, s) for i, s in scores if i != index][:5] 
+    
 def show_poster(title):
-    for extension in [".jpg", ".jpeg", ".png", ".webp"]:
-        poster = base / "posters" / (title + extension)
-
-        if poster.exists():
-            st.image(str(poster), use_container_width=True)
-            return
+    for folder in [base, base / "posters"]:
+        if folder.exists():
+            for poster in folder.iterdir():
+                if (
+                    poster.is_file()
+                    and poster.stem.lower().strip() == title.lower().strip()
+                    and poster.suffix.lower() in [".jpg", ".jpeg", ".png", ".webp"]
+                ):
+                    st.image(str(poster), use_container_width=True)
+                    return
 
     st.info("🎬 Poster coming soon")
-
 st.title("🎬 Movie Recommendation System")
 st.subheader("Discover Your Next Favourite Movie")
 
